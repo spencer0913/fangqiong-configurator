@@ -63,8 +63,8 @@
 ## 快速开始
 
 ```bash
-git clone <仓库地址> fangqiong
-cd fangqiong
+git clone https://github.com/spencer0913/fangqiong-configurator.git
+cd fangqiong-configurator
 ```
 
 Windows 下双击 `启动.bat`；或任意平台执行：
