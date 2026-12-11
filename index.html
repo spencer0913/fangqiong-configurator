@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>方穹 · 零件配色器</title>
+<meta name="description" content="方穹 3MF 零件配色器：浏览装配、逐件改色、隐藏零件、导出当前配色的 3MF。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M8 22V10l8-4 8 4v12l-8 4z' fill='none' stroke='%23ffcf66' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+</head>
+<body>
+<div class="app">
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="stage" tabindex="0" aria-label="可旋转的三维模型，点击零件选中"></canvas>
+
+    <header class="hud-top">
+      <div class="brand">
+        <span class="eyebrow">MODEL CONFIGURATOR</span>
+        <h1>方穹 <em>FANGQIONG</em></h1>
+        <p>47 件打印零件 · 逐件独立配色 · 导出 3MF</p>
+      </div>
+      <div class="status" id="statusPill"><b>47</b> 件可配色</div>
+    </header>
+
+    <div class="hud-tools">
+      <div class="btn-cluster" role="group" aria-label="视角">
+        <button class="tool" data-view="front">正面</button>
+        <button class="tool" data-view="side">侧面</button>
+        <button class="tool" data-view="top">俯视</button>
+        <button class="tool" data-view="iso">等轴测</button>
+      </div>
+      <div class="btn-cluster">
+        <button class="tool" id="explodeBtn">爆炸图</button>
+        <button class="tool" id="showAllBtn">全部显示</button>
+        <button class="tool" id="undoBtn" title="撤销 (Ctrl+Z)">撤销</button>
+      </div>
+    </div>
+
+    <div class="hint">拖动旋转 · 滚轮缩放 · 点击零件选中 · Shift 多选</div>
+    <div class="tooltip" id="tooltip" hidden></div>
+
+    <div class="loader" id="loader">
+      <div class="loader-card">
+        <span class="loader-ring"></span>
+        <strong>正在装配模型</strong>
+        <div class="bar"><i id="loadBar"></i></div>
+        <small id="loadText">读取零件数据…</small>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel" aria-label="配色控制台">
+    <div class="panel-head">
+      <div>
+        <h2>配色控制台</h2>
+        <p>点选零件 · 任意改色 · 隐藏 · 导出</p>
+      </div>
+      <button class="ghost" id="resetAll" title="恢复默认配色与显示">重置</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="tabs" role="tablist" aria-label="配色控制台分区">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="paint">配色</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="parts">零件清单<i id="tabCount">47</i></button>
+      </div>
+
+      <div class="tab-panes">
+        <div class="pane active" id="pane-paint" role="tabpanel" aria-label="配色">
+          <section class="sec">
+            <div class="sec-head">
+              <h3>配色方案</h3>
+              <span class="head-tools">
+                <button class="linkbtn strong" id="savePreset" title="把当前配色存成新方案（最多 8 套自定义）">存为新方案</button>
+                <span class="cap" id="presetCount">0/8</span>
+                <button class="linkbtn" id="resetPresets" title="把四套内置方案恢复成默认配色">重置</button>
+              </span>
+            </div>
+            <div class="presets" id="presetList"></div>
+            <div class="preset-bar" id="presetBar" hidden>
+              <input class="preset-name" id="newPresetName" maxlength="12" placeholder="方案名称（可留空）" aria-label="新方案名称">
+              <button class="mini" id="savePresetConfirm">保存</button>
+              <button class="mini ghost-mini" id="savePresetCancel">取消</button>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-head"><h3>选择与上色</h3><span id="selCount">未选择</span></div>
+            <div class="sel-card" id="selCard">
+              <i class="sel-chip" id="selChip"></i>
+              <div class="sel-text">
+                <strong id="selName">点击模型中的零件</strong>
+                <small id="selFile">Shift 多选 · 双击隔离</small>
+              </div>
+              <div class="sel-tools">
+                <button id="btnHide" title="隐藏所选 (H)">
+                  <svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.4 0 10 6 10 6a18 18 0 0 1-3.2 3.9"/><path d="M6.2 8.1A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                </button>
+                <button id="btnIsolate" title="只显示所选">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button id="btnShowAll" title="显示全部零件">
+                  <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                </button>
+                <button id="btnSelectAll" title="全选零件">
+                  <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
+                </button>
+                <button id="btnSameColor" title="选中全部同色零件">
+                  <svg viewBox="0 0 24 24"><path d="M4 6h9M4 11h12M4 16h6"/><path d="M14 17l2.4 2.4L21 14"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="palette" id="palette"></div>
+            <div class="custom-row">
+              <label for="customColor">自定义</label>
+              <input type="color" id="customColor" value="#ebe6e6">
+              <input type="text" id="hexInput" value="#EBE6E6" spellcheck="false" aria-label="十六进制色值">
+              <button class="mini" id="applyHex">应用</button>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-head"><h3>装配 → 爆炸</h3><span id="explodeLabel">组装状态</span></div>
+            <input class="slider" id="explodeRange" type="range" min="0" max="100" value="0" aria-label="爆炸程度">
+          </section>
+
+          <section class="sec sec-current">
+            <div class="sec-head"><h3>当前配色</h3><span>按可见面积前四</span></div>
+            <div class="current-colors" id="currentColors"></div>
+          </section>
+        </div>
+
+        <div class="pane pane-list" id="pane-parts" role="tabpanel" aria-label="零件清单">
+          <section class="sec sec-grow">
+            <div class="sec-head">
+              <h3>零件清单</h3>
+              <span id="partStat">47 件</span>
+            </div>
+            <input class="search" id="searchInput" type="search" placeholder="搜索零件名称或文件名…" aria-label="搜索零件">
+            <div class="cfilter-row" id="colorFilter" aria-label="按颜色筛选零件"></div>
+            <div class="part-list" id="partList"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-foot">
+      <button class="primary" id="downloadBtn">下载当前配色 3MF</button>
+      <button class="split" id="splitBtn" title="相同颜色合并到一个 3MF，按颜色分包下载">
+        <b>拆分下载当前配色</b>
+        <em id="splitHint">按颜色分包 · 每色一个 3MF · 打包 ZIP</em>
+      </button>
+      <div class="btn-row">
+        <button class="mini" id="exportScheme">导出方案</button>
+        <button class="mini" id="importScheme">导入方案</button>
+        <input type="file" id="schemeFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="foot-note">导出改写原工程颜色配置，几何与打印参数保持原样。</p>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="confirm" id="confirmModal" hidden>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h4 id="confirmTitle">确认操作</h4>
+    <p id="confirmText">确定要继续吗？</p>
+    <div class="confirm-actions">
+      <button class="mini" id="confirmCancel">取消</button>
+      <button class="mini danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./assets/app.js"></script>
+</body>
+</html>

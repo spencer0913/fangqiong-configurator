@@ -1,0 +1,625 @@
+{
+  "partCount": 47,
+  "palette": [
+    [
+      "浅灰色",
+      "#b8b8b8"
+    ],
+    [
+      "黑色",
+      "#1c1c1c"
+    ],
+    [
+      "樱花粉",
+      "#f0c1d7"
+    ],
+    [
+      "奶白",
+      "#ebe6e6"
+    ],
+    [
+      "绿色",
+      "#00a61d"
+    ],
+    [
+      "薄荷绿",
+      "#58d0cb"
+    ],
+    [
+      "地平线绿",
+      "#00abba"
+    ],
+    [
+      "肤色",
+      "#ead4cc"
+    ],
+    [
+      "卡其",
+      "#ddb586"
+    ],
+    [
+      "杏色",
+      "#c6a890"
+    ],
+    [
+      "红色",
+      "#b10c1e"
+    ],
+    [
+      "橙色",
+      "#fe6711"
+    ],
+    [
+      "薰衣草紫",
+      "#a7a0e2"
+    ],
+    [
+      "浅蓝",
+      "#a5c8e1"
+    ],
+    [
+      "冰川蓝",
+      "#d1e6e8"
+    ],
+    [
+      "长春花蓝",
+      "#5a45a8"
+    ],
+    [
+      "天空蓝",
+      "#4ca3d6"
+    ],
+    [
+      "克莱因蓝",
+      "#2c4eba"
+    ],
+    [
+      "荧光黄",
+      "#e2e803"
+    ],
+    [
+      "荧光绿",
+      "#7dfd03"
+    ],
+    [
+      "卡特黄",
+      "#ffc02c"
+    ],
+    [
+      "金属银",
+      "#9a9897"
+    ],
+    [
+      "丝绸亮金色",
+      "#ffc800"
+    ],
+    [
+      "棕色",
+      "#793b26"
+    ]
+  ],
+  "presets": [
+    {
+      "id": "sakura-ice",
+      "name": "樱花冰蓝",
+      "description": "沿用现有装配分件配色，映射至当前商品色卡；颜色以耗材实物为准。",
+      "colors": {
+        "1": "#ebe6e6",
+        "2": "#a5c8e1",
+        "3": "#ebe6e6",
+        "4": "#a5c8e1",
+        "5": "#f0c1d7",
+        "6": "#a5c8e1",
+        "7": "#ebe6e6",
+        "8": "#ebe6e6",
+        "9": "#ebe6e6",
+        "10": "#4ca3d6",
+        "11": "#ebe6e6",
+        "12": "#a5c8e1",
+        "13": "#ebe6e6",
+        "14": "#4ca3d6",
+        "15": "#ebe6e6",
+        "16": "#a5c8e1",
+        "17": "#ebe6e6",
+        "18": "#f0c1d7",
+        "19": "#4ca3d6",
+        "20": "#ebe6e6",
+        "21": "#f0c1d7",
+        "22": "#f0c1d7",
+        "23": "#a5c8e1",
+        "24": "#ebe6e6",
+        "25": "#f0c1d7",
+        "26": "#ebe6e6",
+        "27": "#4ca3d6",
+        "28": "#ebe6e6",
+        "29": "#ebe6e6",
+        "30": "#ebe6e6",
+        "31": "#ebe6e6",
+        "32": "#ebe6e6",
+        "33": "#ebe6e6",
+        "34": "#ebe6e6",
+        "35": "#ebe6e6",
+        "36": "#ebe6e6",
+        "37": "#ebe6e6",
+        "38": "#ebe6e6",
+        "39": "#f0c1d7",
+        "40": "#f0c1d7",
+        "41": "#ebe6e6",
+        "42": "#a5c8e1",
+        "43": "#a5c8e1",
+        "44": "#f0c1d7",
+        "45": "#f0c1d7",
+        "46": "#a5c8e1",
+        "47": "#a5c8e1"
+      }
+    },
+    {
+      "id": "klein-racing",
+      "name": "克莱因竞速",
+      "description": "沿用现有装配分件配色，映射至当前商品色卡；颜色以耗材实物为准。",
+      "colors": {
+        "1": "#1c1c1c",
+        "2": "#1c1c1c",
+        "3": "#2c4eba",
+        "4": "#b10c1e",
+        "5": "#1c1c1c",
+        "6": "#ebe6e6",
+        "7": "#2c4eba",
+        "8": "#ebe6e6",
+        "9": "#ebe6e6",
+        "10": "#b10c1e",
+        "11": "#ebe6e6",
+        "12": "#1c1c1c",
+        "13": "#2c4eba",
+        "14": "#b10c1e",
+        "15": "#1c1c1c",
+        "16": "#1c1c1c",
+        "17": "#2c4eba",
+        "18": "#b10c1e",
+        "19": "#9a9897",
+        "20": "#1c1c1c",
+        "21": "#b10c1e",
+        "22": "#b10c1e",
+        "23": "#9a9897",
+        "24": "#9a9897",
+        "25": "#b10c1e",
+        "26": "#9a9897",
+        "27": "#b10c1e",
+        "28": "#9a9897",
+        "29": "#9a9897",
+        "30": "#9a9897",
+        "31": "#9a9897",
+        "32": "#9a9897",
+        "33": "#9a9897",
+        "34": "#9a9897",
+        "35": "#9a9897",
+        "36": "#9a9897",
+        "37": "#9a9897",
+        "38": "#9a9897",
+        "39": "#2c4eba",
+        "40": "#b10c1e",
+        "41": "#1c1c1c",
+        "42": "#ebe6e6",
+        "43": "#ebe6e6",
+        "44": "#1c1c1c",
+        "45": "#ebe6e6",
+        "46": "#2c4eba",
+        "47": "#ebe6e6"
+      }
+    },
+    {
+      "id": "black-red",
+      "name": "黑红机甲",
+      "description": "沿用现有装配分件配色，映射至当前商品色卡；颜色以耗材实物为准。",
+      "colors": {
+        "1": "#1c1c1c",
+        "2": "#b8b8b8",
+        "3": "#b8b8b8",
+        "4": "#b10c1e",
+        "5": "#1c1c1c",
+        "6": "#1c1c1c",
+        "7": "#b8b8b8",
+        "8": "#1c1c1c",
+        "9": "#1c1c1c",
+        "10": "#b10c1e",
+        "11": "#1c1c1c",
+        "12": "#b8b8b8",
+        "13": "#b8b8b8",
+        "14": "#b10c1e",
+        "15": "#b8b8b8",
+        "16": "#1c1c1c",
+        "17": "#b8b8b8",
+        "18": "#b10c1e",
+        "19": "#9a9897",
+        "20": "#1c1c1c",
+        "21": "#b10c1e",
+        "22": "#b10c1e",
+        "23": "#9a9897",
+        "24": "#9a9897",
+        "25": "#b10c1e",
+        "26": "#9a9897",
+        "27": "#b10c1e",
+        "28": "#9a9897",
+        "29": "#9a9897",
+        "30": "#9a9897",
+        "31": "#9a9897",
+        "32": "#9a9897",
+        "33": "#9a9897",
+        "34": "#9a9897",
+        "35": "#9a9897",
+        "36": "#9a9897",
+        "37": "#9a9897",
+        "38": "#9a9897",
+        "39": "#b10c1e",
+        "40": "#b10c1e",
+        "41": "#1c1c1c",
+        "42": "#1c1c1c",
+        "43": "#1c1c1c",
+        "44": "#1c1c1c",
+        "45": "#1c1c1c",
+        "46": "#b10c1e",
+        "47": "#9a9897"
+      }
+    },
+    {
+      "id": "gundam",
+      "name": "高达参考",
+      "description": "沿用现有装配分件配色，映射至当前商品色卡；颜色以耗材实物为准。",
+      "colors": {
+        "1": "#ffc02c",
+        "2": "#ffc02c",
+        "3": "#ebe6e6",
+        "4": "#4ca3d6",
+        "5": "#ffc02c",
+        "6": "#ffc02c",
+        "7": "#ebe6e6",
+        "8": "#ebe6e6",
+        "9": "#ebe6e6",
+        "10": "#b10c1e",
+        "11": "#ebe6e6",
+        "12": "#ffc02c",
+        "13": "#ebe6e6",
+        "14": "#ffc02c",
+        "15": "#b10c1e",
+        "16": "#ffc02c",
+        "17": "#ebe6e6",
+        "18": "#4ca3d6",
+        "19": "#ffc02c",
+        "20": "#ffc02c",
+        "21": "#ffc02c",
+        "22": "#ffc02c",
+        "23": "#9a9897",
+        "24": "#9a9897",
+        "25": "#ffc02c",
+        "26": "#9a9897",
+        "27": "#b8b8b8",
+        "28": "#9a9897",
+        "29": "#ffc02c",
+        "30": "#9a9897",
+        "31": "#9a9897",
+        "32": "#9a9897",
+        "33": "#9a9897",
+        "34": "#9a9897",
+        "35": "#9a9897",
+        "36": "#9a9897",
+        "37": "#9a9897",
+        "38": "#9a9897",
+        "39": "#ffc02c",
+        "40": "#b10c1e",
+        "41": "#ebe6e6",
+        "42": "#4ca3d6",
+        "43": "#ebe6e6",
+        "44": "#b10c1e",
+        "45": "#4ca3d6",
+        "46": "#ffc02c",
+        "47": "#ffc02c"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": 1,
+      "sourceObjectId": 2,
+      "sourceName": "obj_2_弹夹主体.stl_Boolean",
+      "displayName": "弹匣内部主体_套入81号外套"
+    },
+    {
+      "id": 2,
+      "sourceObjectId": 4,
+      "sourceName": "推嘴.step",
+      "displayName": "推嘴"
+    },
+    {
+      "id": 3,
+      "sourceObjectId": 6,
+      "sourceName": "666999.stl",
+      "displayName": "后壳右"
+    },
+    {
+      "id": 4,
+      "sourceObjectId": 8,
+      "sourceName": "Plunger tail",
+      "displayName": "活塞尾_已校正方向"
+    },
+    {
+      "id": 5,
+      "sourceObjectId": 10,
+      "sourceName": "Plunger head",
+      "displayName": "活塞头"
+    },
+    {
+      "id": 6,
+      "sourceObjectId": 12,
+      "sourceName": "Slide",
+      "displayName": "滑座"
+    },
+    {
+      "id": 7,
+      "sourceObjectId": 14,
+      "sourceName": "111222333456.stl",
+      "displayName": "后壳左_含顶轨"
+    },
+    {
+      "id": 8,
+      "sourceObjectId": 16,
+      "sourceName": "Endcap",
+      "displayName": "后端盖"
+    },
+    {
+      "id": 9,
+      "sourceObjectId": 18,
+      "sourceName": "____104.stl",
+      "displayName": "中壳左"
+    },
+    {
+      "id": 10,
+      "sourceObjectId": 20,
+      "sourceName": "AFGcore (1).stl",
+      "displayName": "前握把连接芯"
+    },
+    {
+      "id": 11,
+      "sourceObjectId": 22,
+      "sourceName": "____105_(2).stl",
+      "displayName": "中壳右_含顶轨"
+    },
+    {
+      "id": 12,
+      "sourceObjectId": 24,
+      "sourceName": "Breech",
+      "displayName": "膛座"
+    },
+    {
+      "id": 13,
+      "sourceObjectId": 26,
+      "sourceName": "__1_(4)_B",
+      "displayName": "前壳右_含顶轨"
+    },
+    {
+      "id": 14,
+      "sourceObjectId": 28,
+      "sourceName": "____106",
+      "displayName": "枪托调节件"
+    },
+    {
+      "id": 15,
+      "sourceObjectId": 30,
+      "sourceName": "____104_(3)",
+      "displayName": "枪托尾垫"
+    },
+    {
+      "id": 16,
+      "sourceObjectId": 32,
+      "sourceName": "Spring Rest",
+      "displayName": "弹簧承座"
+    },
+    {
+      "id": 17,
+      "sourceObjectId": 34,
+      "sourceName": "组合体",
+      "displayName": "前壳左"
+    },
+    {
+      "id": 18,
+      "sourceObjectId": 36,
+      "sourceName": "____104",
+      "displayName": "退匣连动件"
+    },
+    {
+      "id": 19,
+      "sourceObjectId": 38,
+      "sourceName": "Priming Bar",
+      "displayName": "上膛连杆"
+    },
+    {
+      "id": 20,
+      "sourceObjectId": 40,
+      "sourceName": "Tapered Collet Insert",
+      "displayName": "锥形夹头内衬"
+    },
+    {
+      "id": 21,
+      "sourceObjectId": 42,
+      "sourceName": "trigger",
+      "displayName": "扳机"
+    },
+    {
+      "id": 22,
+      "sourceObjectId": 44,
+      "sourceName": "____04",
+      "displayName": "瞄具V形内件____04"
+    },
+    {
+      "id": 23,
+      "sourceObjectId": 46,
+      "sourceName": "Spring Guide",
+      "displayName": "弹簧导杆"
+    },
+    {
+      "id": 24,
+      "sourceObjectId": 48,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第1排_1"
+    },
+    {
+      "id": 25,
+      "sourceObjectId": 50,
+      "sourceName": "托弹板.stl",
+      "displayName": "托弹板"
+    },
+    {
+      "id": 26,
+      "sourceObjectId": 51,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第1排_2"
+    },
+    {
+      "id": 27,
+      "sourceObjectId": 53,
+      "sourceName": "Spring_Catch",
+      "displayName": "卡笋"
+    },
+    {
+      "id": 28,
+      "sourceObjectId": 54,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第1排_3"
+    },
+    {
+      "id": 29,
+      "sourceObjectId": 56,
+      "sourceName": "圆柱体_A",
+      "displayName": "横销"
+    },
+    {
+      "id": 30,
+      "sourceObjectId": 57,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第1排_4"
+    },
+    {
+      "id": 31,
+      "sourceObjectId": 58,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第2排_1"
+    },
+    {
+      "id": 32,
+      "sourceObjectId": 59,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第2排_2"
+    },
+    {
+      "id": 33,
+      "sourceObjectId": 60,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第2排_3"
+    },
+    {
+      "id": 34,
+      "sourceObjectId": 61,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第2排_4"
+    },
+    {
+      "id": 35,
+      "sourceObjectId": 62,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第3排_1"
+    },
+    {
+      "id": 36,
+      "sourceObjectId": 63,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第3排_2"
+    },
+    {
+      "id": 37,
+      "sourceObjectId": 64,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第3排_3"
+    },
+    {
+      "id": 38,
+      "sourceObjectId": 65,
+      "sourceName": "9",
+      "displayName": "前端阶梯滚轮_第3排_4"
+    },
+    {
+      "id": 39,
+      "sourceObjectId": 67,
+      "sourceName": "____104",
+      "displayName": "托腮板"
+    },
+    {
+      "id": 40,
+      "sourceObjectId": 69,
+      "sourceName": "111",
+      "displayName": "前端筒状附件"
+    },
+    {
+      "id": 41,
+      "sourceObjectId": 71,
+      "sourceName": "22",
+      "displayName": "前端锁紧环"
+    },
+    {
+      "id": 42,
+      "sourceObjectId": 73,
+      "sourceName": "____105",
+      "displayName": "伸缩枪托"
+    },
+    {
+      "id": 43,
+      "sourceObjectId": 75,
+      "sourceName": "____15.stl",
+      "displayName": "顶部瞄具外壳"
+    },
+    {
+      "id": 44,
+      "sourceObjectId": 77,
+      "sourceName": "Grip",
+      "displayName": "后握把"
+    },
+    {
+      "id": 45,
+      "sourceObjectId": 79,
+      "sourceName": "AFGstubby.stl",
+      "displayName": "前握把"
+    },
+    {
+      "id": 46,
+      "sourceObjectId": 81,
+      "sourceName": "组合体",
+      "displayName": "弹匣外壳"
+    },
+    {
+      "id": 47,
+      "sourceObjectId": 83,
+      "sourceName": "Low-profile collet",
+      "displayName": "前端夹头"
+    }
+  ],
+  "version": "77f724a21c27b1720b7361cf1403099cb665f89ee216950fe006cc7fa2f50d7d",
+  "model": {
+    "id": "fangqiong",
+    "name": "方穹",
+    "modelVersion": "v1",
+    "category": "NERF",
+    "partCount": 47,
+    "thumbnail": "./assets/fangqiong-cover.webp",
+    "modelUrl": "./models/fangqiong-web-20261016.glb",
+    "previewAliases": [
+      "./models/fangqiong-v1.glb?v=1"
+    ],
+    "configUrl": "./models/fangqiong-v1.json",
+    "view": [
+      -0.15,
+      0.32,
+      1.85
+    ],
+    "selectable": true,
+    "notice": "47个制造零件；外露银管仅展示，不选色、不计入打印。克重待录入，不使用其他模型数据代算。",
+    "description": "樱花冰蓝、克莱因竞速、黑红机甲、高达参考；展示银管不计入制造零件。"
+  }
+}
