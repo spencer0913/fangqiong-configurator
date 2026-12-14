@@ -53,6 +53,24 @@ button{cursor:pointer;border:none;background:none}
 }
 .brand p{margin:11px 0 0;font-size:13px;color:var(--muted);letter-spacing:.01em}
 
+/* 模型切换 */
+.model-switch{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;pointer-events:auto;
+}
+.model-chip{
+  display:flex;align-items:baseline;gap:8px;padding:7px 12px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(9,12,17,.6);backdrop-filter:blur(12px);
+  font:inherit;cursor:pointer;transition:border-color .18s,background .18s,transform .18s;
+}
+.model-chip b{font-size:12.5px;font-weight:650;color:#d7e0ec;letter-spacing:.01em}
+.model-chip span{font-size:10.5px;color:var(--muted)}
+.model-chip:hover{border-color:rgba(255,207,102,.42);transform:translateY(-1px)}
+.model-chip.active{
+  border-color:rgba(255,207,102,.62);background:rgba(255,207,102,.13);
+  box-shadow:0 0 0 1px rgba(255,207,102,.12) inset;
+}
+.model-chip.active b{color:var(--accent)}
+
 .status{
   pointer-events:auto;display:flex;align-items:center;gap:7px;
   padding:9px 14px;border:1px solid var(--line);border-radius:999px;

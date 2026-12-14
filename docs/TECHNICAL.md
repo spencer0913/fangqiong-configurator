@@ -2,13 +2,13 @@
 
 [← 返回 README](../README.md)
 
-仿照 wuxinxue.top 的零件配色器所做的本地项目：浏览装配体、点选任意零件改色、隐藏零件、导出当前配色的 3MF。这里记录的是实现细节、字段对照和踩过的坑，功能概览看 README。
+仿照 wuxinxue.top 的零件配色器所做的本地项目：浏览装配体、点选任意零件改色、隐藏零件、导出当前配色的 3MF。现在挂着两套模型（方穹 47 件、猎弓 45 件），多模型目录与切换逻辑见下文。这里记录的是实现细节、字段对照和踩过的坑，功能概览看 README。
 
 数据来自一份 Bambu Studio 打印工程（`data/source.3mf`，47 个制造零件 + 10 种耗材），配色方案、色卡与零件中文名取自参考站点的公开配置。
 
 ## 打开方式
 
-双击 `启动.bat`（或在本目录执行 `python -m http.server 5178`），浏览器访问 <http://127.0.0.1:5178/index.html>。
+双击 `启动.bat`（或在本目录执行 `python -m http.server 5178`），浏览器访问 <http://127.0.0.1:5178/index.html>；`?model=huntbow` 直接进猎弓。
 
 > 页面用 ES Module + `fetch` 读本地数据，必须走 http，直接双击 `index.html` 会被浏览器的文件跨域策略拦住。
 
@@ -46,20 +46,46 @@
 
 拆分包除此之外还会：丢掉没被这个颜色用到的 `3D/Objects/object_*.model` 几何文件、同步剪掉 `3D/_rels/3dmodel.model.rels` 里的引用、删除整机配色的盘缩略图（`Metadata/plate_*|top_*|pick_*.png`，避免拓竹里显示成别的颜色），并把工程标题写成「方穹 · 颜色名 · N 件」。包的每个条目名按 UTF-8 标记写入，Windows 解压不会乱码。
 
-## 目录
+## 目录（多模型）
 
 ```
-index.html            页面结构
-assets/style.css      界面样式
-assets/app.js         三维交互、配色状态、3MF 导出
-vendor/               three.js r169、OrbitControls、RoomEnvironment、fflate（全部本地）
-data/model.json       零件元数据（名称、3MF 对象 id、包围盒、爆炸向量）、色卡、预设、爆炸包围盒
-data/meshes.bin       网格二进制：每件 positions(float32) + indices(uint32)，共 15.3 万面
-data/source.3mf       原始打印工程（导出时改写它，不重新生成几何）
-data/model-config.json 参考站点的配色配置原始副本
-tools/build.py        从 3MF + 装配 GLB 烘焙 data/model.json 与 meshes.bin
-tools/source/         构建输入：装配预览 GLB、配色配置
+index.html                   页面结构
+assets/style.css             界面样式
+assets/app.js                三维交互、配色状态、模型切换、3MF 导出
+vendor/                      three.js r169、OrbitControls、RoomEnvironment、fflate（全部本地）
+data/index.json              模型清单：id / 名称 / 件数 / 尺寸，切换条读它
+data/models/<id>/model.json  零件元数据（名称、3MF 对象 id、包围盒、爆炸向量）、色卡、预设
+data/models/<id>/meshes.bin  网格二进制：每件 positions(float32) + indices(uint32)
+data/models/<id>/source.3mf  原始打印工程（导出时改写它，不重新生成几何）
+data/model-config.json       方穹参考站点的配色配置原始副本
+tools/build.py               方穹烘焙：3MF + 装配 GLB → data/models/fangqiong/
+tools/build_huntbow.py       猎弓烘焙：3MF 自带 assemble → 减面 → data/models/huntbow/
+tools/source/                方穹的构建输入：装配预览 GLB、配色配置
 ```
+
+`build_huntbow.py` 末尾的 `build_index()` 会扫描所有 `data/models/*/model.json` 重写 `data/index.json`，加模型不用手改清单。
+
+### 前端怎么切模型
+
+`boot()` 读 `index.json` → 决定当前模型（URL `?model=` 优先，其次 localStorage，最后第一个）→ `mountModel(id)`。`mountModel` 做四件事：拉 `model.json` + `meshes.bin`、`clearModel()` 把旧零件/地面/光池连同 geometry、material 一起 dispose、重建零件与面板、按 `modelMeta.defaultView` 取景。
+
+两处容易漏：
+
+- 地面光池这些「随模型尺寸变」的对象必须记在 `stageProps` 里，切换时从 scene 移除，否则每切一次叠一层；
+- localStorage 的键要按模型分隔（`fangqiong-design-v1:<modelId>`、`fangqiong-presets-v1:<modelId>`），不然两套模型的配色会互相覆盖。
+
+### 猎弓：从 3MF 的 assemble 还原装配
+
+猎弓这份工程在拓竹里存了装配关系，`Metadata/model_settings.config` 的 `<assemble>` 下有 45 条 `assemble_item`，每条带 `transform`（3×4）和 `offset`（3）。
+
+踩到的两个坑：
+
+1. **object id ≠ 几何文件名**。`3D/3dmodel.model` 里每个 `<object id="N">` 只是 `<component p:path="/3D/Objects/object_M.model" objectid="K"/>` 的壳，M 与 N 无关（`object id=2` 的网格在 `object_62.model`）。按 N 去读 `object_N.model` 会错位，装配出来是一堆乱飞的零件。
+2. **用 `offset`，别用 `transform` 的旋转**。`transform` 的平移与 `offset` 只差一个 Z 常量（约 99.5mm）；旋转部分除 4 件外都是单位阵。实测：只用 `offset` 平移，弓臂在底部正常展开；再叠加 `transform` 的旋转，4 个带旋转的零件会被转歪，整体变窄且弓臂不对。
+
+减面用 `fast_simplification.simplify(..., target_reduction=0.72)`，133.8 万面 → 39 万面（7.0MB），低于 900 面的小件跳过。减面在装配变换之后做，避免按局部坐标算错尺度。
+
+爆炸布局按模型自己的默认视角算：`build_huntbow.py` 把 `build.EXPLODE_VIEW` 改成正面 `(0.02, 0.05, 1)` 再调 `layout_explode()`。方穹是 iso 视角，两套视图不能共用同一份爆炸向量，否则换视角看会互相穿插。
 
 ### 爆炸布局是怎么算的
 
@@ -67,7 +93,7 @@ tools/source/         构建输入：装配预览 GLB、配色配置
 
 ## 关于几何
 
-原始 3MF 里的 `assemble` 数据是散开摆放的，无法还原装配形态；装配位置取自参考站点发布的精简预览模型（约 15 万面，原网格约 100 万面），所以：
+**方穹**原始 3MF 里的 `assemble` 数据是散开摆放的，无法还原装配形态；装配位置取自参考站点发布的精简预览模型（约 15 万面，原网格约 100 万面）。**猎弓**的 `assemble` 是完整的，直接从文件还原（见上文）。所以：
 
 - 预览是**轻量代理网格**，只用于看形状和配色；
 - 导出的 3MF 用**原始工程的完整几何**，不做任何简化，可直接影响打印。

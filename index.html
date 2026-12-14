@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>方穹 · 零件配色器</title>
-<meta name="description" content="方穹 3MF 零件配色器：浏览装配、逐件改色、隐藏零件、导出当前配色的 3MF。">
+<meta name="description" content="3MF 零件配色器：浏览装配、逐件改色、隐藏零件、导出当前配色的 3MF。"><!-- dynamic -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M8 22V10l8-4 8 4v12l-8 4z' fill='none' stroke='%23ffcf66' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./assets/style.css">
 <script type="importmap">
@@ -19,8 +19,9 @@
     <header class="hud-top">
       <div class="brand">
         <span class="eyebrow">MODEL CONFIGURATOR</span>
-        <h1>方穹 <em>FANGQIONG</em></h1>
-        <p>47 件打印零件 · 逐件独立配色 · 导出 3MF</p>
+        <h1><span id="modelName">方穹</span> <em id="modelEn">FANGQIONG</em></h1>
+        <p id="modelTagline">47 件打印零件 · 逐件独立配色 · 导出 3MF</p>
+        <div class="model-switch" id="modelSwitch" role="tablist" aria-label="切换模型"></div>
       </div>
       <div class="status" id="statusPill"><b>47</b> 件可配色</div>
     </header>

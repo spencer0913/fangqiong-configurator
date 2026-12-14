@@ -33,6 +33,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+OUT = os.path.join(DATA, "models", "fangqiong")   # 多模型：每个模型一个目录
 SRC_3MF = r"C:\Users\mli\Desktop\樱花冰蓝.3mf"
 GLB = os.path.join(ROOT, "tools", "source", "fangqiong-preview.glb")
 CFG = os.path.join(ROOT, "tools", "source", "fangqiong-config.json")
@@ -213,7 +214,7 @@ def main():
         sys.exit("缺少装配预览 GLB: %s" % GLB)
     import DracoPy
 
-    os.makedirs(DATA, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
     cfg = json.load(open(CFG, encoding="utf-8"))
     objs, filament = index_3mf()
     original_colors = filament["filament_colour"]
@@ -303,10 +304,10 @@ def main():
         })
         cursor += pos.nbytes + idx.nbytes
 
-    with open(os.path.join(DATA, "meshes.bin"), "wb") as fh:
+    with open(os.path.join(OUT, "meshes.bin"), "wb") as fh:
         fh.write(b"".join(chunks))
 
-    shutil.copyfile(SRC_3MF, os.path.join(DATA, "source.3mf"))
+    shutil.copyfile(SRC_3MF, os.path.join(OUT, "source.3mf"))
     shutil.copyfile(CFG, os.path.join(DATA, "model-config.json"))
 
     # 默认配色 = 原工程 extruder 对应的耗材颜色，逐件核对是否与预设一致
@@ -328,8 +329,8 @@ def main():
         "size": [round(float(v), 2) for v in (gmax - gmin)],
         "explodeBox": explode_box,
         "view": list(EXPLODE_VIEW),
-        "source3mf": "data/source.3mf",
-        "binary": "data/meshes.bin",
+        "source3mf": "data/models/fangqiong/source.3mf",
+        "binary": "data/models/fangqiong/meshes.bin",
         "filament": original_colors,
         "buildDate": "2026-12-09",
     }
@@ -341,7 +342,7 @@ def main():
         "parts": part_meta,
         "display": display_meta,
     }
-    with open(os.path.join(DATA, "model.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT, "model.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print("  零件 %d，展示件 %d，三角面 %d" % (
         len(part_meta), len(display_meta), sum(p["tris"] for p in part_meta)))

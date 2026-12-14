@@ -8,8 +8,9 @@ const $ = (sel) => document.querySelector(sel);
 const canvas = $('#stage');
 const wrap = $('#stageWrap');
 const tooltip = $('#tooltip');
-const STORAGE_KEY = 'fangqiong-design-v1';
-const PRESETS_KEY = 'fangqiong-presets-v1';
+const MODEL_KEY = 'fangqiong-model-v1';
+const designKey = () => `fangqiong-design-v1:${currentModelId}`;
+const presetsKey = () => `fangqiong-presets-v1:${currentModelId}`;
 const MAX_CUSTOM_PRESETS = 8;
 const ACCENT = '#ffcf66';
 
@@ -119,8 +120,11 @@ function meshArea(pos, idx) {
 /* ------------------------------------------------------------------ 载入 */
 let modelMeta = null;
 let palette = [];
-let presets = [];               // 当前可用的方案：4 套内置 + 自定义
+let presets = [];               // 当前可用的方案：内置 + 自定义
 let defaultPresets = [];        // 出厂内置方案，重置时用
+let modelIndex = null;          // data/index.json
+let currentModelId = null;
+const stageProps = [];          // 随模型重建的地面 / 光池，切换时清掉
 
 function setProgress(p, text) {
   $('#loadBar').style.width = Math.round(p * 100) + '%';
@@ -128,20 +132,50 @@ function setProgress(p, text) {
 }
 
 async function boot() {
-  setProgress(0.08, '读取零件清单…');
-  const meta = await (await fetch('./data/model.json')).json();
+  setProgress(0.06, '读取模型清单…');
+  modelIndex = await (await fetch('./data/index.json')).json();
+  buildModelSwitch();
+  const forced = new URLSearchParams(location.search).get('model');
+  const last = localStorage.getItem(MODEL_KEY);
+  const pick = (id) => modelIndex.models.some((m) => m.id === id) ? id : null;
+  const id = pick(forced) || pick(last) || modelIndex.models[0].id;
+  await mountModel(id);
+  requestAnimationFrame(loop);
+}
+
+/* 切换 / 首次加载模型：把场景、右侧面板、方案全部重建 */
+async function mountModel(id) {
+  const entry = modelIndex && modelIndex.models.find((m) => m.id === id);
+  if (!entry) return;
+  currentModelId = id;
+  try { localStorage.setItem(MODEL_KEY, id); } catch (e) { /* ignore */ }
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('model', id);
+    history.replaceState(null, '', url);
+  } catch (e) { /* ignore */ }
+  buildModelSwitch();
+
+  const ld = $('#loader');
+  if (ld) ld.classList.remove('done');
+  setProgress(0.12, '读取零件清单…');
+  await new Promise((r) => setTimeout(r, 20));
+
+  const meta = await (await fetch(`./data/models/${id}/model.json`)).json();
   modelMeta = meta.model;
   palette = meta.palette;
   defaultPresets = JSON.parse(JSON.stringify(meta.presets));
   presets = defaultPresets.map((p) => ({ ...p, builtin: true }));
   loadCustomPresets();
 
-  setProgress(0.35, '下载网格数据…');
+  setProgress(0.34, '下载网格数据…');
   const buf = await (await fetch('./' + modelMeta.binary)).arrayBuffer();
+
+  clearModel();
   S.meshBuffer = buf;
 
-  setProgress(0.66, '装配 47 个零件…');
-  await new Promise((r) => setTimeout(r, 30));
+  setProgress(0.66, `装配 ${meta.parts.length} 个零件…`);
+  await new Promise((r) => setTimeout(r, 24));
 
   const saved = loadSaved();
   buildParts(meta, saved);
@@ -149,15 +183,77 @@ async function boot() {
   buildPresets();
   buildList();
   restoreDesign(saved);
+  syncModelChrome();
 
   setProgress(1, '完成');
   resize();
-  frameView('iso', true);
-  requestAnimationFrame(loop);
-  setTimeout(() => {
-    $('#loader').classList.add('done');
-  }, 320);
+  frameView(modelMeta.defaultView || 'iso', true);
+  setTimeout(() => { const el = $('#loader'); if (el) el.classList.add('done'); }, 280);
 }
+
+function clearModel() {
+  S.parts.forEach((p) => {
+    group.remove(p.mesh);
+    p.geo.dispose();
+    p.material.dispose();
+    if (p.outline) { group.remove(p.outline); p.outline.geometry.dispose(); }
+  });
+  S.parts = [];
+  S.byId.clear();
+  S.colors = {};
+  S.hidden.clear();
+  S.selected.clear();
+  S.hovered = null;
+  S.explode = 0;
+  S.explodeTarget = 0;
+  S.presetId = null;
+  S.colorFilter = null;
+  S.rows.clear();
+  S.display = [];
+  S.undo = [];
+  S.redo = [];
+  S.sourceZip = null;
+  S.sourceZipBytes = null;
+  S.meshBuffer = null;
+  while (group.children.length) group.remove(group.children[0]);
+  stageProps.forEach((o) => { scene.remove(o); o.geometry?.dispose(); o.material?.dispose?.(); });
+  stageProps.length = 0;
+  const l = $('#partList'); if (l) l.innerHTML = '';
+  const pr = $('#presetList'); if (pr) pr.innerHTML = '';
+  const cf = $('#colorFilter'); if (cf) cf.innerHTML = '';
+  const cc = $('#currentColors'); if (cc) cc.innerHTML = '';
+  if ($('#searchInput')) $('#searchInput').value = '';
+  if ($('#explodeRange')) $('#explodeRange').value = '0';
+}
+
+function buildModelSwitch() {
+  const box = $('#modelSwitch');
+  if (!box || !modelIndex) return;
+  box.innerHTML = modelIndex.models.map((m) => `
+    <button class="model-chip${m.id === currentModelId ? ' active' : ''}" data-model="${m.id}"
+      role="tab" aria-selected="${m.id === currentModelId}">
+      <b>${m.name}</b><span>${m.partCount} 件</span>
+    </button>`).join('');
+}
+
+function syncModelChrome() {
+  const m = modelMeta;
+  if (!m) return;
+  if ($('#modelName')) $('#modelName').textContent = m.name;
+  if ($('#modelEn')) $('#modelEn').textContent = (m.en || m.id).toUpperCase();
+  if ($('#modelTagline')) $('#modelTagline').textContent = `${m.partCount} 件打印零件 · 逐件独立配色 · 导出 3MF`;
+  document.title = `${m.name} · 零件配色器`;
+}
+
+$('#modelSwitch').addEventListener('click', (e) => {
+  const chip = e.target.closest('.model-chip');
+  if (!chip || chip.dataset.model === currentModelId) return;
+  if ($('#loader') && !$('#loader').classList.contains('done')) return;   // 上一次还没走完
+  mountModel(chip.dataset.model).catch((err) => {
+    console.error(err);
+    toast('切换模型失败，检查 data/models 下的数据文件');
+  });
+});
 
 function buildParts(meta, saved) {
   const posCount = meta.parts.length;
@@ -228,6 +324,7 @@ function buildParts(meta, saved) {
   glow.rotation.x = -Math.PI / 2;
   glow.position.y = floorY + 0.4;
   scene.add(glow);
+  stageProps.push(glow);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(6000, 6000),
     new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.55 })
@@ -236,6 +333,7 @@ function buildParts(meta, saved) {
   floor.position.y = floorY;
   floor.receiveShadow = true;
   scene.add(floor);
+  stageProps.push(floor);
 
   const shadowCam = key.shadow.camera;
   const span = Math.max(modelMeta.size[0], modelMeta.size[1]) * 0.75;
@@ -533,7 +631,7 @@ function uid(prefix) {
 
 function loadCustomPresets() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(PRESETS_KEY) || 'null'); } catch (e) { saved = null; }
+  try { saved = JSON.parse(localStorage.getItem(presetsKey()) || 'null'); } catch (e) { saved = null; }
   if (!saved || !Array.isArray(saved.presets)) return;
   saved.presets.slice(0, MAX_CUSTOM_PRESETS).forEach((p) => {
     if (!p || !p.name || !p.colors) return;
@@ -548,7 +646,7 @@ function loadCustomPresets() {
 
 function persistCustomPresets() {
   try {
-    localStorage.setItem(PRESETS_KEY, JSON.stringify({
+    localStorage.setItem(presetsKey(), JSON.stringify({
       presets: presets.filter((p) => !p.builtin).map((p) => ({ id: p.id, name: p.name, colors: p.colors })),
     }));
   } catch (e) { /* 隐私模式忽略 */ }
@@ -1133,14 +1231,14 @@ $('#undoBtn').addEventListener('click', undo);
 /* ------------------------------------------------------------------ 持久化 */
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    localStorage.setItem(designKey(), JSON.stringify({
       colors: S.colors, hidden: [...S.hidden], presetId: S.presetId,
     }));
   } catch (e) { /* 隐私模式下忽略 */ }
 }
 function loadSaved() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(designKey());
     return raw ? JSON.parse(raw) : null;
   } catch (e) { return null; }
 }
@@ -1551,6 +1649,11 @@ async function buildProject3MF({ keepParts, colors, slotByPart, dropUnusedGeomet
   return rewriteZip(S.sourceZipBytes, replace, drop);
 }
 
+/* 导出文件名前缀：跟着当前模型走 */
+function modelTag() {
+  return (modelMeta?.name || '配色').replace(/\s+/g, '-').replace(/[\\/:*?"<>|]/g, '');
+}
+
 async function buildExport3MF() {
   const { order, slotOf, merged } = colorSlots();
   const visible = S.parts.filter((p) => !S.hidden.has(p.id));
@@ -1569,7 +1672,7 @@ async function export3MF() {
     const { bytes, colors, merged, hidden } = await buildExport3MF();
     const stamp = new Date();
     const pad = (v) => String(v).padStart(2, '0');
-    const name = `方穹-配色-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.3mf`;
+    const name = `${modelTag()}-配色-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.3mf`;
     saveBlob(new Blob([bytes], { type: 'application/octet-stream' }), name);
     toast(`已导出 ${colors.length} 种颜色的 3MF（${(bytes.length / 1048576).toFixed(1)} MB）${hidden ? ` · 已剔除 ${hidden} 件隐藏零件` : ''}${merged ? ' · 超出 16 色的部分已并入最接近的颜色' : ''}`);
   } catch (err) {
@@ -1687,10 +1790,10 @@ async function buildSplitBundle(onStep) {
       colors: [g.hex],
       slotByPart: new Map(g.parts.map((p) => [p.id, 1])),
       dropUnusedGeometry: true,
-      title: `方穹 · ${g.label} · ${g.parts.length} 件`,
+      title: `${modelMeta.name} · ${g.label} · ${g.parts.length} 件`,
     });
     files.push({
-      name: `方穹-${String(g.order).padStart(2, '0')}-${safeFileName(g.label)}-${g.parts.length}件.3mf`,
+      name: `${modelTag()}-${String(g.order).padStart(2, '0')}-${safeFileName(g.label)}-${g.parts.length}件.3mf`,
       bytes,
     });
   }
@@ -1714,7 +1817,7 @@ async function exportSplit3MF() {
     });
     const stamp = new Date();
     const pad = (v) => String(v).padStart(2, '0');
-    const name = `方穹-拆分配色-${groups.length}色-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.zip`;
+    const name = `${modelTag()}-拆分配色-${groups.length}色-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.zip`;
     saveBlob(new Blob([zip], { type: 'application/zip' }), name);
     toast(`已按颜色拆成 ${groups.length} 个 3MF（${(zip.length / 1048576).toFixed(1)} MB），打包为 ZIP`);
   } catch (err) {
@@ -1804,7 +1907,7 @@ function downloadPartAction(p) {
   try {
     const out = part3MF(p);
     saveBlob(new Blob([out], { type: 'application/octet-stream' }),
-      `方穹-零件${String(p.id).padStart(2, '0')}-${p.name.replace(/[\\/:*?"<>|]/g, '_')}.3mf`);
+      `${modelTag()}-零件${String(p.id).padStart(2, '0')}-${p.name.replace(/[\\/:*?"<>|]/g, '_')}.3mf`);
     toast(`已导出零件 ${p.id}（${(out.length / 1048576).toFixed(2)} MB）`);
   } catch (err) {
     console.error(err);
@@ -1823,7 +1926,7 @@ $('#exportScheme').addEventListener('click', () => {
     hidden: [...S.hidden],
   };
   saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-    `方穹-配色方案-${Date.now().toString().slice(-6)}.json`);
+    `${modelTag()}-配色方案-${Date.now().toString().slice(-6)}.json`);
   toast('配色方案已导出');
 });
 
